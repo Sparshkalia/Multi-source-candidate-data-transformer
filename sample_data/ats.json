@@ -7,15 +7,31 @@
     "city": "San Francisco",
     "country": "US"
   },
-  "summary": "Experienced software engineer specializing in backend systems.",
-  "competencies": ["Java", "Spring Boot", "SQL", "AWS"],
+  "summary": "Experienced software engineer specializing in backend systems and distributed architectures.",
+  "competencies": ["Java", "Spring Boot", "SQL", "AWS", "Docker"],
+  "linkedin": "https://linkedin.com/in/janedoe",
+  "github": "https://github.com/janedoe",
   "work_history": [
     {
       "company_name": "Tech Corp",
       "job_title": "Senior Engineer",
       "start_date": "2018-05-01",
       "end_date": "2023-08-15",
-      "description": "Led the backend team."
+      "description": "Led the backend team building microservices on AWS."
+    }
+  ],
+  "education": [
+    {
+      "institution": "Stanford University",
+      "degree": "M.S.",
+      "field": "Computer Science",
+      "end_year": 2017
+    },
+    {
+      "institution": "UC Berkeley",
+      "degree": "B.S.",
+      "field": "Electrical Engineering & Computer Sciences",
+      "end_year": 2015
     }
   ]
 }

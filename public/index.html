@@ -3,123 +3,186 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Eightfold Profile Transformer</title>
+  <title>Eightfold — Candidate Profile Transformer</title>
+  <meta name="description" content="Multi-source candidate data transformer with provenance tracking, conflict resolution, and canonical normalization.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  
-  <div class="background-orbs">
+
+  <div class="bg-orbs">
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
     <div class="orb orb-3"></div>
   </div>
 
   <div class="app-container">
-    <header>
+    <header class="app-header">
       <div class="logo">
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
-        <h1>Candidate Transformer Engine</h1>
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        <span>Candidate Transformer Engine</span>
       </div>
-      <p class="subtitle">Multi-source ingestion, real-time deterministic conflict resolution.</p>
+      <p class="header-sub">Multi-source ingestion · Deterministic conflict resolution · Full provenance</p>
+      <div class="engine-badge">
+        <span class="pulse-dot"></span>
+        Python / FastAPI Engine v2.0
+      </div>
     </header>
 
     <main class="dashboard">
-      <!-- LEFT: UPLOAD AREA -->
-      <section class="panel glass upload-panel">
-        <div class="panel-header">
-          <h2>1. Ingest Data</h2>
-          <span class="badge">Drag & Drop</span>
+
+      <!-- ══ LEFT: INPUT PANEL ══ -->
+      <section class="panel input-panel" id="input-panel">
+        <div class="panel-title">
+          <span class="step-num">1</span>
+          <h2>Ingest Sources</h2>
         </div>
-        
-        <form id="upload-form">
+
+        <form id="upload-form" novalidate>
+
+          <!-- File Dropzone -->
           <div class="dropzone" id="dropzone">
-            <div class="dropzone-icon">
-              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            <div class="drop-icon">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             </div>
-            <p>Drag files here or <span>browse</span></p>
-            <p class="subtext">Supports: .pdf, .json, .csv, .txt</p>
-            <input type="file" id="file-input" name="files" multiple hidden>
+            <p class="drop-text">Drop files or <button type="button" id="browse-btn">browse</button></p>
+            <p class="drop-hint">Supports .pdf .docx .json .csv .txt</p>
+            <input type="file" id="file-input" multiple hidden accept=".pdf,.docx,.doc,.json,.csv,.txt">
           </div>
-          
-          <div id="file-list" class="file-list"></div>
-          
-          <button type="submit" id="process-btn" class="primary-btn" disabled>
-            <span class="btn-text">Transform Profile</span>
-            <div class="loader" id="btn-loader"></div>
+
+          <!-- File list -->
+          <div id="file-list"></div>
+
+          <!-- GitHub input -->
+          <div class="github-input-group">
+            <div class="github-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+            </div>
+            <input type="text" id="github-input" placeholder="GitHub username or URL (optional)" autocomplete="off">
+          </div>
+
+          <button type="submit" id="process-btn" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span class="btn-label">Transform Profile</span>
+            <div class="spinner" id="spinner"></div>
           </button>
+
         </form>
       </section>
 
-      <!-- RIGHT: RESULTS AREA -->
-      <section class="panel glass results-panel">
-        <div class="panel-header">
-          <h2>2. Canonical Profile</h2>
-          <div class="tabs">
+      <!-- ══ RIGHT: RESULTS PANEL ══ -->
+      <section class="panel results-panel" id="results-panel">
+        <div class="panel-title">
+          <span class="step-num">2</span>
+          <h2>Canonical Profile</h2>
+          <div class="tab-group" id="tab-group">
             <button class="tab active" data-tab="visual">Visual</button>
             <button class="tab" data-tab="json">JSON</button>
+            <button class="tab" data-tab="trace">Pipeline Trace</button>
           </div>
         </div>
 
-        <div class="results-content">
-          <!-- Placeholder State -->
-          <div id="empty-state" class="empty-state active">
-            <div class="pulse-ring"></div>
-            <p>Waiting for data ingestion...</p>
-          </div>
+        <!-- Empty state -->
+        <div id="empty-state" class="empty-state">
+          <div class="idle-ring"></div>
+          <p>Waiting for data ingestion…</p>
+          <p class="idle-hint">Drop files or add a GitHub handle to begin</p>
+        </div>
 
-          <!-- Visual Profile Card -->
-          <div id="visual-view" class="tab-view visual-card hidden">
-            <div class="card-header">
-              <div class="avatar" id="avatar-initials">SC</div>
-              <div class="header-info">
-                <h3 id="display-name" class="hoverable">Candidate Name</h3>
-                <p id="display-headline" class="hoverable">Software Engineer</p>
-              </div>
-              <div class="confidence-badge" id="confidence-badge">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-                <span id="confidence-score">100% Match</span>
-              </div>
-            </div>
-            
-            <div class="card-body">
-              <div class="info-group">
-                <h4>Contact Information</h4>
-                <div class="contact-grid">
-                  <div class="contact-item hoverable" id="display-email">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-                    <span>email@example.com</span>
-                  </div>
-                  <div class="contact-item hoverable" id="display-phone">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-                    <span>+1 555-0100</span>
-                  </div>
+        <!-- Visual view -->
+        <div id="visual-view" class="tab-pane hidden">
+          <!-- Profile header -->
+          <div class="profile-header">
+            <div class="avatar" id="p-avatar">?</div>
+            <div class="profile-identity">
+              <h3 class="p-name hoverable" id="p-name" data-field="full_name">—</h3>
+              <p class="p-headline hoverable" id="p-headline" data-field="headline">—</p>
+              <div class="profile-chips">
+                <div class="chip location-chip hidden hoverable" id="p-location" data-field="location">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  <span id="p-location-text">—</span>
                 </div>
-              </div>
-
-              <div class="info-group">
-                <h4>Verified Skills</h4>
-                <div class="skills-container" id="display-skills">
-                  <!-- Skills injected here -->
+                <div class="chip yoe-chip hidden" id="p-yoe">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  <span id="p-yoe-text">— yrs</span>
+                </div>
+                <div class="chip conf-chip" id="p-confidence">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                  <span id="p-conf-text">0%</span>
                 </div>
               </div>
             </div>
-            
-            <div class="tooltip-container" id="provenance-tooltip">
-              <span class="tooltip-label">Extracted via <strong id="tt-method">Method</strong> from:</span>
-              <div class="tooltip-source" id="tt-source">Source Name</div>
+            <div class="link-icons" id="p-links">
+              <!-- Injected by JS -->
             </div>
           </div>
 
-          <!-- JSON View -->
-          <div id="json-view" class="tab-view json-card hidden">
-            <pre><code id="json-code"></code></pre>
+          <!-- Confidence bar -->
+          <div class="confidence-bar-wrap">
+            <span class="conf-label">Confidence Score</span>
+            <div class="confidence-bar">
+              <div class="confidence-fill" id="conf-fill" style="width:0%"></div>
+            </div>
+            <span class="conf-pct" id="conf-pct">0%</span>
+          </div>
+
+          <!-- Contact -->
+          <div class="section-block">
+            <h4 class="section-label">Contact</h4>
+            <div class="contact-grid" id="p-contact"></div>
+          </div>
+
+          <!-- Skills -->
+          <div class="section-block">
+            <h4 class="section-label">Skills</h4>
+            <div class="skills-grid" id="p-skills"></div>
+          </div>
+
+          <!-- Experience Timeline -->
+          <div class="section-block" id="exp-block">
+            <h4 class="section-label">Experience</h4>
+            <div class="timeline" id="p-experience"></div>
+          </div>
+
+          <!-- Education -->
+          <div class="section-block" id="edu-block">
+            <h4 class="section-label">Education</h4>
+            <div class="edu-grid" id="p-education"></div>
           </div>
         </div>
+
+        <!-- JSON view -->
+        <div id="json-view" class="tab-pane hidden">
+          <div class="json-toolbar">
+            <button id="copy-json-btn" class="icon-btn" title="Copy JSON">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copy
+            </button>
+          </div>
+          <pre id="json-code"></pre>
+        </div>
+
+        <!-- Pipeline Trace view -->
+        <div id="trace-view" class="tab-pane hidden">
+          <p class="trace-intro">Every field is traceable to its exact source and extraction method.</p>
+          <table class="trace-table" id="trace-table">
+            <thead>
+              <tr><th>Field</th><th>Source</th><th>Method</th></tr>
+            </thead>
+            <tbody id="trace-body"></tbody>
+          </table>
+        </div>
+
       </section>
     </main>
+  </div>
+
+  <!-- Provenance Tooltip -->
+  <div class="prov-tooltip" id="prov-tooltip">
+    <div class="tt-method" id="tt-method">method</div>
+    <div class="tt-source" id="tt-source">Source Name</div>
   </div>
 
   <script src="app.js"></script>
