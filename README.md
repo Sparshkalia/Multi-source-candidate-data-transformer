@@ -42,7 +42,7 @@ Ingest → Parse → Normalize → Merge → Confidence → Project → Validate
 
 ## Canonical Output Schema
 
-All 13 OA-required fields are covered:
+All 13 fields are covered:
 
 | Field | Type | Notes |
 |---|---|---|

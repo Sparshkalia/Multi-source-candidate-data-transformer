@@ -4,4 +4,5 @@ __pycache__/
 .pytest_cache/
 .env
 uploads/
-NSUT_TnP_Resume*.pdf
+NSUT_TnP_Resume*.pdf
+video_script.md

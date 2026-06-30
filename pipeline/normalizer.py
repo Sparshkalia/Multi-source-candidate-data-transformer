@@ -11,7 +11,6 @@ from __future__ import annotations
 import re
 from typing import Optional
 from datetime import date
-
 try:
     import phonenumbers
     from phonenumbers import PhoneNumberFormat
@@ -257,10 +256,14 @@ def compute_years_experience(experience_list: list[dict]) -> Optional[float]:
             start = _ym_to_date(start_raw)
             if not start:
                 continue
-            if not end_raw or str(end_raw).lower() in ("present", "current", "now"):
+            if end_raw and str(end_raw).lower() in ("present", "current", "now"):
                 end = today
+            elif not end_raw:
+                # If end date is completely missing, do not assume Present.
+                # Assume 0 duration to prevent inflating years of experience.
+                end = start
             else:
-                end = _ym_to_date(end_raw) or today
+                end = _ym_to_date(end_raw) or start
             if start <= end:
                 intervals.append((start, end))
         except Exception:

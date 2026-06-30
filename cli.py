@@ -94,6 +94,7 @@ Examples:
         Path(args.output).write_text(json_output, encoding="utf-8")
         print(f"[INFO] Output written to: {args.output}", file=sys.stderr)
     else:
+        sys.stdout.reconfigure(encoding="utf-8")
         print(json_output)
 
 

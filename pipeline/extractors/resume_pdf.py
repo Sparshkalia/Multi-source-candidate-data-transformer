@@ -27,7 +27,7 @@ GITHUB_RE = re.compile(r"(?:https?://)?(?:www\.)?github\.com/[\w\-]+", re.IGNORE
 # Section header patterns
 SECTION_HEADERS = {
     "experience": re.compile(
-        r"^(work\s+experience|experience|employment|professional\s+experience|career\s+history)\s*$",
+        r"^(work\s+experience|experience|employment|professional\s+experience|career\s+history|internships?|work\s+history)\s*$",
         re.IGNORECASE
     ),
     "education": re.compile(
@@ -36,6 +36,10 @@ SECTION_HEADERS = {
     ),
     "skills": re.compile(
         r"^(skills|technical\s+skills|core\s+competencies|technologies|competencies|expertise)\s*$",
+        re.IGNORECASE
+    ),
+    "projects": re.compile(
+        r"^(projects|academic\s+projects|personal\s+projects|technical\s+projects)\s*$",
         re.IGNORECASE
     ),
     "summary": re.compile(
@@ -222,52 +226,80 @@ def _detect_sections(lines: list[str]) -> dict[str, str]:
 def _parse_experience_section(text: str) -> list[dict]:
     """
     Parse experience section text into structured jobs.
-    Looks for date patterns to identify job boundaries.
+    Handles single-line headers like: "• Title | Company    Jan 2020 - Present"
     """
     experiences = []
-    # Split on date-like lines
-    DATE_RE = re.compile(
-        r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|\d{4})[\w\s,\-–]+(?:present|current|\d{4})",
+    lines = [l.strip() for l in text.splitlines() if l.strip()]
+
+    # Regex to find a date range at the end of a line
+    DATE_RANGE_RE = re.compile(
+        r"((?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|spring|summer|fall|winter|\d{4}).{2,20}?(?:present|current|\d{4}))\s*$",
         re.IGNORECASE
     )
 
-    # Try to find company/title pairs followed by date ranges
-    job_pattern = re.compile(
-        r"^([A-Z][^\n]{2,60})\n([A-Z][^\n]{2,80})\n"
-        r"((?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|\d{4})[^\n]*)",
-        re.IGNORECASE | re.MULTILINE
-    )
+    current_job = None
 
-    seen = set()
-    for m in job_pattern.finditer(text):
-        company = m.group(1).strip()
-        title = m.group(2).strip()
-        date_str = m.group(3).strip()
-        key = f"{company}|{title}"
-        if key in seen:
-            continue
-        seen.add(key)
-        date_range = _parse_date_range(date_str)
+    for line in lines:
+        # Check if line looks like a job header (has a date range at the end or starts with bullet and has a pipe)
+        date_match = DATE_RANGE_RE.search(line)
+        is_header = bool(date_match) or (line.startswith('•') and '|' in line)
+        
+        if is_header:
+            if current_job:
+                experiences.append(current_job)
+            
+            # Parse the header line
+            header_text = line
+            date_str = ""
+            if date_match:
+                date_str = date_match.group(1)
+                header_text = line[:date_match.start()].strip()
+            
+            # Remove leading bullets
+            header_text = re.sub(r"^[•\*\-\s]+", "", header_text)
+            
+            # Split by | or - to separate title and company
+            parts = [p.strip() for p in re.split(r"\s*[|]\s*", header_text)]
+            
+            title = parts[0] if len(parts) > 0 else header_text
+            company = parts[1] if len(parts) > 1 else title
+            
+            start, end = _parse_date_range(date_str) if date_str else (None, None)
+            
+            current_job = {
+                "company": company,
+                "title": title,
+                "start": start,
+                "end": end,
+                "summary": ""
+            }
+        elif current_job:
+            # Append to summary, removing leading sub-bullets
+            clean_line = re.sub(r"^[o\*\-\s\u25e6]+", "", line)
+            current_job["summary"] += clean_line + " "
+
+    if current_job:
+        experiences.append(current_job)
+
+    # Clean up summaries
+    for exp in experiences:
+        if exp["summary"]:
+            exp["summary"] = exp["summary"].strip()
+            if len(exp["summary"]) > 500:
+                exp["summary"] = exp["summary"][:497] + "..."
+        else:
+            exp["summary"] = None
+
+    # Fallback to simple block grab if nothing found
+    if not experiences and len(lines) >= 2:
+        date_range = _parse_date_range(lines[2] if len(lines) > 2 else "")
         experiences.append({
-            "company": company,
-            "title": title,
+            "company": lines[0] if len(lines) > 0 else None,
+            "title": lines[1] if len(lines) > 1 else None,
             "start": date_range[0],
             "end": date_range[1],
-            "summary": None,
+            "summary": " ".join(lines[3:])[:300] if len(lines) > 3 else None,
         })
-
-    if not experiences:
-        # Fallback: just grab the first few lines as a single experience block
-        lines = [l.strip() for l in text.splitlines() if l.strip()]
-        if len(lines) >= 2:
-            date_range = _parse_date_range(lines[2] if len(lines) > 2 else "")
-            experiences.append({
-                "company": lines[0] if len(lines) > 0 else None,
-                "title": lines[1] if len(lines) > 1 else None,
-                "start": date_range[0],
-                "end": date_range[1],
-                "summary": " ".join(lines[3:])[:300] if len(lines) > 3 else None,
-            })
 
     return experiences
 
@@ -278,47 +310,62 @@ def _parse_education_section(text: str) -> list[dict]:
     lines = [l.strip() for l in text.splitlines() if l.strip()]
 
     DEGREE_RE = re.compile(
-        r"\b(b\.?tech|b\.?e\.?|m\.?tech|m\.?s\.?|m\.?b\.?a|ph\.?d|bachelor|master|doctorate|b\.?sc|m\.?sc)\b",
+        r"\b(b\.?tech|b\.?e\.?|m\.?tech|m\.?s\.?|m\.?b\.?a|ph\.?d|bachelor|master|doctorate|b\.?sc|m\.?sc|class\s*(xii|x|12|10)|secondary|senior\s+secondary)\b",
         re.IGNORECASE
     )
     YEAR_RE = re.compile(r"\b(20\d\d|19\d\d)\b")
 
-    i = 0
-    while i < len(lines):
-        line = lines[i]
-        edu: dict = {"institution": None, "degree": None, "field": None, "end_year": None}
+    for i, line in enumerate(lines):
+        # Ignore table headers
+        if re.search(r"degree.*year.*institution", line, re.IGNORECASE) or re.search(r"institution.*board", line, re.IGNORECASE):
+            continue
 
-        # Check if this line has a degree keyword
-        if DEGREE_RE.search(line):
-            edu["degree"] = line
-            if i + 1 < len(lines):
-                edu["institution"] = lines[i + 1]
-                i += 1
-        elif i + 1 < len(lines) and DEGREE_RE.search(lines[i + 1]):
-            edu["institution"] = line
-            edu["degree"] = lines[i + 1]
-            i += 1
-        else:
-            edu["institution"] = line
+        degree_match = DEGREE_RE.search(line)
+        year_matches = YEAR_RE.findall(line)
 
-        # Look for a year in this block
-        for check_line in lines[max(0, i-1):i+3]:
-            year_match = YEAR_RE.search(check_line)
-            if year_match:
-                edu["end_year"] = int(year_match.group(1))
-                break
-
-        if edu["institution"] or edu["degree"]:
+        if degree_match:
+            edu: dict = {"institution": None, "degree": None, "field": None, "end_year": None}
+            if year_matches:
+                # Tabular / single-line format
+                edu["end_year"] = int(year_matches[-1])
+                edu["degree"] = degree_match.group(0).strip()
+                
+                # The rest is the institution
+                clean_inst = re.sub(r"\b(20\d\d|19\d\d)\b|[-–]", "", line)
+                clean_inst = re.sub(DEGREE_RE.pattern, "", clean_inst, flags=re.IGNORECASE).strip()
+                edu["institution"] = re.sub(r"\s{2,}", " ", clean_inst)
+            else:
+                # Multi-line format
+                edu["degree"] = line
+                if i + 1 < len(lines):
+                    edu["institution"] = lines[i + 1]
+                
+                for check_line in lines[max(0, i-1):i+3]:
+                    ym = YEAR_RE.search(check_line)
+                    if ym:
+                        edu["end_year"] = int(ym.group(1))
+                        break
             educations.append(edu)
-
-        i += 1
 
     return educations[:5]  # Cap at 5 education entries
 
 
 def _parse_date_range(text: str) -> tuple[Optional[str], Optional[str]]:
     """Parse a date range string like 'Jan 2020 - Present' into (start, end)."""
-    # Try ISO date ranges
+    
+    # Check for implicit year ranges like 'Jul - Dec 2025'
+    IMPLICIT_YEAR_RE = re.compile(
+        r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s*[-–—to]+\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{4})\b",
+        re.IGNORECASE
+    )
+    m_implicit = IMPLICIT_YEAR_RE.search(text)
+    if m_implicit:
+        start_month = m_implicit.group(1)
+        end_month = m_implicit.group(2)
+        year = m_implicit.group(3)
+        return normalize_date(f"{start_month} {year}"), normalize_date(f"{end_month} {year}")
+
+    # Try ISO date ranges or full Month Year - Month Year
     RANGE_RE = re.compile(
         r"(\d{4}[-/]\d{2}|\w+\s+\d{4}|present|current)"
         r"\s*[-–—to]+\s*"
