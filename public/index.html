@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eightfold Profile Transformer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  
+  <div class="background-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="app-container">
+    <header>
+      <div class="logo">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+        <h1>Candidate Transformer Engine</h1>
+      </div>
+      <p class="subtitle">Multi-source ingestion, real-time deterministic conflict resolution.</p>
+    </header>
+
+    <main class="dashboard">
+      <!-- LEFT: UPLOAD AREA -->
+      <section class="panel glass upload-panel">
+        <div class="panel-header">
+          <h2>1. Ingest Data</h2>
+          <span class="badge">Drag & Drop</span>
+        </div>
+        
+        <form id="upload-form">
+          <div class="dropzone" id="dropzone">
+            <div class="dropzone-icon">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            </div>
+            <p>Drag files here or <span>browse</span></p>
+            <p class="subtext">Supports: .pdf, .json, .csv, .txt</p>
+            <input type="file" id="file-input" name="files" multiple hidden>
+          </div>
+          
+          <div id="file-list" class="file-list"></div>
+          
+          <button type="submit" id="process-btn" class="primary-btn" disabled>
+            <span class="btn-text">Transform Profile</span>
+            <div class="loader" id="btn-loader"></div>
+          </button>
+        </form>
+      </section>
+
+      <!-- RIGHT: RESULTS AREA -->
+      <section class="panel glass results-panel">
+        <div class="panel-header">
+          <h2>2. Canonical Profile</h2>
+          <div class="tabs">
+            <button class="tab active" data-tab="visual">Visual</button>
+            <button class="tab" data-tab="json">JSON</button>
+          </div>
+        </div>
+
+        <div class="results-content">
+          <!-- Placeholder State -->
+          <div id="empty-state" class="empty-state active">
+            <div class="pulse-ring"></div>
+            <p>Waiting for data ingestion...</p>
+          </div>
+
+          <!-- Visual Profile Card -->
+          <div id="visual-view" class="tab-view visual-card hidden">
+            <div class="card-header">
+              <div class="avatar" id="avatar-initials">SC</div>
+              <div class="header-info">
+                <h3 id="display-name" class="hoverable">Candidate Name</h3>
+                <p id="display-headline" class="hoverable">Software Engineer</p>
+              </div>
+              <div class="confidence-badge" id="confidence-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                <span id="confidence-score">100% Match</span>
+              </div>
+            </div>
+            
+            <div class="card-body">
+              <div class="info-group">
+                <h4>Contact Information</h4>
+                <div class="contact-grid">
+                  <div class="contact-item hoverable" id="display-email">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                    <span>email@example.com</span>
+                  </div>
+                  <div class="contact-item hoverable" id="display-phone">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                    <span>+1 555-0100</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="info-group">
+                <h4>Verified Skills</h4>
+                <div class="skills-container" id="display-skills">
+                  <!-- Skills injected here -->
+                </div>
+              </div>
+            </div>
+            
+            <div class="tooltip-container" id="provenance-tooltip">
+              <span class="tooltip-label">Extracted via <strong id="tt-method">Method</strong> from:</span>
+              <div class="tooltip-source" id="tt-source">Source Name</div>
+            </div>
+          </div>
+
+          <!-- JSON View -->
+          <div id="json-view" class="tab-view json-card hidden">
+            <pre><code id="json-code"></code></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

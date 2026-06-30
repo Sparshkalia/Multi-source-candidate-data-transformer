@@ -1,0 +1,21 @@
+{
+  "id": "ATS-893",
+  "name": "Jane Doe",
+  "contact": {
+    "email": "jane.doe@example.com",
+    "phone": "415-893-8472",
+    "city": "San Francisco",
+    "country": "US"
+  },
+  "summary": "Experienced software engineer specializing in backend systems.",
+  "competencies": ["Java", "Spring Boot", "SQL", "AWS"],
+  "work_history": [
+    {
+      "company_name": "Tech Corp",
+      "job_title": "Senior Engineer",
+      "start_date": "2018-05-01",
+      "end_date": "2023-08-15",
+      "description": "Led the backend team."
+    }
+  ]
+}

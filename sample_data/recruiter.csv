@@ -1,0 +1,2 @@
+candidate_id,name,email,phone,current_company,title,skills
+CSV-001,Jane A. Doe,jane.doe.personal@gmail.com,1-415-893-8472,Tech Corp,Lead Engineer,"Python, React, TypeScript"
