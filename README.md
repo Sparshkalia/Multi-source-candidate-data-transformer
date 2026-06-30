@@ -12,8 +12,74 @@ Eightfold ingests candidate data from many places at once. This tool turns messy
 
 ## Architecture: 7-Stage Pipeline
 
-```
-Ingest → Parse → Normalize → Merge → Confidence → Project → Validate
+```mermaid
+graph TD
+    subgraph "Data Sources"
+        ATS[ATS JSON]
+        CSV[Recruiter CSV]
+        PDF[PDF Resumes]
+        TXT[Recruiter Notes]
+        API[GitHub API]
+    end
+
+    subgraph "1. Ingest & Dispatch"
+        Router{File Router}
+        ATS --> Router
+        CSV --> Router
+        PDF --> Router
+        TXT --> Router
+        API --> Router
+    end
+
+    subgraph "2. Extract & Parse"
+        E_JSON[JSON Extractor]
+        E_CSV[CSV Extractor]
+        E_PDF[PDFplumber Extractor]
+        E_TXT[NLP Regex Extractor]
+        E_API[GitHub API Extractor]
+    end
+    
+    Router --> E_JSON
+    Router --> E_CSV
+    Router --> E_PDF
+    Router --> E_TXT
+    Router --> E_API
+
+    subgraph "3. Normalize"
+        Norm[Normalizer Engine]
+        Norm_Phone[E.164 Phones]
+        Norm_Date[YYYY-MM Dates]
+        Norm_Skill[Canonical Skills]
+        Norm_Loc[ISO-3166 Countries]
+    end
+    
+    E_JSON --> Norm
+    E_CSV --> Norm
+    E_PDF --> Norm
+    E_TXT --> Norm
+    E_API --> Norm
+    Norm --> Norm_Phone & Norm_Date & Norm_Skill & Norm_Loc
+
+    subgraph "4 & 5. Merge & Confidence"
+        Merger{Deterministic Merger}
+        Conflict[Weight-Based Resolution]
+        Union[Array Union Merge]
+        Prov[Provenance Tracking]
+        Conf[Confidence Scoring]
+    end
+
+    Norm_Phone & Norm_Date & Norm_Skill & Norm_Loc --> Merger
+    Merger --> Conflict & Union & Prov & Conf
+
+    subgraph "6 & 7. Project & Validate"
+        Projector[JSON Config Projector]
+        Validator[Pydantic V2 Validation]
+        Output((Final JSON))
+    end
+
+    Conflict & Union & Prov & Conf --> Projector
+    Projector --> Validator
+    Validator --> Output
 ```
 
 | Stage | Description |
@@ -59,6 +125,62 @@ All 13 fields are covered:
 | `education` | `{institution, degree, field, end_year}` | |
 | `provenance` | `{field, source, method}[]` | Every field is traceable |
 | `overall_confidence` | number | 0.0 – 1.0 |
+
+### Example Output JSON Schema
+
+```json
+{
+  "candidate_id": "gen_1782840120266",
+  "full_name": "Sparsh Kalia",
+  "emails": ["sparsh.kalia.ug23@nsut.ac.in"],
+  "phones": ["+14155551234"],
+  "location": {
+    "city": "Dwarka",
+    "region": null,
+    "country": "IN"
+  },
+  "links": {
+    "linkedin": null,
+    "github": "https://github.com/Sparshkalia",
+    "portfolio": null,
+    "other": []
+  },
+  "headline": "B.Tech Mathematics & Computing @ NSUT",
+  "years_experience": 0.5,
+  "skills": [
+    {
+      "name": "python",
+      "confidence": 0.81,
+      "sources": ["GitHub API", "PDF Resume"]
+    }
+  ],
+  "experience": [
+    {
+      "company": "LogiXjunction",
+      "title": "Backend Developer Intern",
+      "start": "2025-07",
+      "end": "2025-12",
+      "summary": "Selected for backend role..."
+    }
+  ],
+  "education": [
+    {
+      "institution": "Netaji Subhas University of Technology (NSUT)",
+      "degree": "B.Tech",
+      "field": null,
+      "end_year": 2027
+    }
+  ],
+  "provenance": [
+    {
+      "field": "full_name",
+      "source": "PDF Resume",
+      "method": "heuristic_first_line"
+    }
+  ],
+  "overall_confidence": 0.789
+}
+```
 
 ---
 
